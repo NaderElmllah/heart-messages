@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>رسائل من قلبك</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #faf9f6;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 16px;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 28px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 6vw, 2.3rem);
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            font-size: clamp(0.95rem, 3.5vw, 1.05rem);
+            color: #6b7280;
+            max-width: 420px;
+            margin: 0 auto;
+            line-height: 1.6;
+            padding: 0 10px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 640px) {
+            .grid-container {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+                max-width: 680px;
+            }
+        }
+
+        .envelope-card {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 22px 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(229, 231, 235, 0.8);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .envelope-card:active {
+            transform: scale(0.94);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .envelope {
+            width: 100%;
+            max-width: 140px;
+            height: 96px;
+            position: relative;
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+
+        .env-red { background: linear-gradient(135deg, #ff4b5c, #d62828); }
+        .env-blue { background: linear-gradient(135deg, #38b6ff, #0077b6); }
+        .env-pink { background: linear-gradient(135deg, #ff85a1, #f72585); }
+        .env-purple { background: linear-gradient(135deg, #b185db, #7209b7); }
+        .env-yellow { background: linear-gradient(135deg, #ffc300, #ffb703); }
+        .env-green { background: linear-gradient(135deg, #52b788, #1b4332); }
+
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 70px solid transparent;
+            border-right: 70px solid transparent;
+            border-top: 48px solid rgba(255, 255, 255, 0.32);
+        }
+
+        .envelope::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 70px solid transparent;
+            border-right: 70px solid transparent;
+            border-bottom: 42px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .heart-badge {
+            width: 34px;
+            height: 34px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            font-size: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-card:hover .heart-badge {
+            transform: scale(1.15);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 24px;
+            max-width: 420px;
+            width: 100%;
+            padding: 28px 20px 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            transform: translateY(20px) scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .modal-body-container {
+            overflow-y: auto;
+            padding: 4px 8px;
+            margin-bottom: 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-body {
+            font-size: 1.02rem;
+            line-height: 1.85;
+            color: #374151;
+            text-align: justify;
+            text-justify: inter-word;
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .close-btn {
+            background: #111827;
+            color: #ffffff;
+        }
+
+        .copy-btn {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 22px;
+            animation: floatUp 1.2s ease-out forwards;
+            z-index: 1001;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.8) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-80px) scale(1.3) rotate(15deg);
+            }
+        }
+
+        footer {
+            margin-top: 24px;
+            font-size: 0.85rem;
+            color: #9ca3af;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>رسائل من قلبك</h1>
+        <p class="subtitle">لكل ظرف رسالة... اختر القلب الذي يلامسك، وستظهر رسالتك الخاصة.</p>
+    </header>
+
+    <main class="grid-container">
+        <!-- الظرف الأحمر -->
+        <div class="envelope-card" onclick="openMessage(0, event)">
+            <div class="envelope env-red">
+                <div class="heart-badge">❤️</div>
+            </div>
+        </div>
+
+        <!-- الظرف الأزرق -->
+        <div class="envelope-card" onclick="openMessage(1, event)">
+            <div class="envelope env-blue">
+                <div class="heart-badge">💙</div>
+            </div>
+        </div>
+
+        <!-- الظرف الوردي -->
+        <div class="envelope-card" onclick="openMessage(2, event)">
+            <div class="envelope env-pink">
+                <div class="heart-badge">🩷</div>
+            </div>
+        </div>
+
+        <!-- الظرف البنفسجي -->
+        <div class="envelope-card" onclick="openMessage(3, event)">
+            <div class="envelope env-purple">
+                <div class="heart-badge">💜</div>
+            </div>
+        </div>
+
+        <!-- الظرف الأصفر -->
+        <div class="envelope-card" onclick="openMessage(4, event)">
+            <div class="envelope env-yellow">
+                <div class="heart-badge">💛</div>
+            </div>
+        </div>
+
+        <!-- الظرف الأخضر -->
+        <div class="envelope-card" onclick="openMessage(5, event)">
+            <div class="envelope env-green">
+                <div class="heart-badge">💚</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- نافذة عرض الرسالة (Modal) -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeOnOverlay(event)">
+        <div class="modal-card">
+            <div class="modal-title" id="modalTitle"></div>
+            <div class="modal-body-container">
+                <p class="modal-body" id="modalBody"></p>
+            </div>
+            <div class="action-buttons">
+                <button class="btn copy-btn" id="copyBtn" onclick="copyMessage()">📋 نسخ الرسالة</button>
+                <button class="btn close-btn" onclick="closeMessage()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        تجربة بسيطة من أجل روحك ✨
+    </footer>
+
+    <script>
+        const messages = [
+            {
+                title: "الظرف الأحمر ❤️",
+                color: "#d62828",
+                emoji: "❤️",
+                text: "قد تنظر إلى نفسك وتظن أنك لم تتغير، لكن الحقيقة أنك أصبحت أقوى من الأمس، وأكثر وعيًا مما كنت عليه. كل تجربة مررت بها، حتى تلك التي أتعبتك، أضافت إلى روحك شيئًا جميلًا. استمر، فخطواتك الصغيرة اليوم ستكون يومًا سببًا في فخرك بنفسك."
+            },
+            {
+                title: "الظرف الأزرق 💙",
+                color: "#0077b6",
+                emoji: "💙",
+                text: "إن كان في قلبك شيءٌ يقلقك، فاهدأ قليلاً؛ ليس كل ما يتأخر يضيع، وليس كل بابٍ أُغلق يعني أن الخير انتهى. هناك أقدارٌ يُخبئها الله لك في الخفاء، وعندما يحين وقتها ستدرك أن الانتظار كان رحمة، وأن كل شيء جاء في موعده الجميل."
+            },
+            {
+                title: "الظرف الوردي 🩷",
+                color: "#f72585",
+                emoji: "🩷",
+                text: "لا تُرهق قلبك في محاولة إثبات قيمتك لأحد. الأشخاص الذين كُتب لهم أن يبقوا في حياتك سيرون جمال روحك دون أن تشرح لهم من تكون. أحِبّ نفسك كما هي، وامنحها اللطف الذي تستحقه، فكُلُّ حبٍّ يبدأ من الداخل ينعكس نورًا على كُلّ من حولك."
+            },
+            {
+                title: "الظرف البنفسجي 💜",
+                color: "#7209b7",
+                emoji: "💜",
+                text: "في داخلك نعمةٌ لا يمتلكها أحدٌ غيرك، وهي أنك أنت. لا تُخفِ شخصيتك ولا تُقَلِّد الآخرين لتنال إعجابهم، فتميُّزك هو ما يجعل حضورك مختلفًا. ثق بنفسك أكثر، فالعالم لا يحتاج نسخةً أخرى من أحد، بل يحتاج النسخة الحقيقية منك."
+            },
+            {
+                title: "الظرف الأصفر 💛",
+                color: "#d97706",
+                emoji: "💛",
+                text: "لا تقلق إن كانت خطواتك هادئة أو تشعر بالبطء، فأن تزهر في وقتك المناسب خيرٌ من أن تعجل وتذبل. تذكّر دائمًا أن الطاقة واللطف اللذين تزرعهما في يوم غيرك يرتدان إليك أضعافًا. خذ نفسًا عميقًا وابتسم، فكل شيء سيمضي، والأيام القادمة تحمل لك من الخير ما يُبهج روحك."
+            },
+            {
+                title: "الظرف الأخضر 💚",
+                color: "#1b4332",
+                emoji: "💚",
+                text: "لا بأس أن تبدأ من جديد كلما شعرت أنك ابتعدت عن نفسك. التجدد ليس ضعفاً، بل هو شجاعة لتترك ما أثقلك وتبدأ صفحة أنقى. امنح روحك المساحة لكي تنمو وتتعافى ببطء، واعلم أن أجمل الفصول هي تلك التي تأتي بعد صبرٍ جميل."
+            }
+        ];
+
+        let currentMessageText = "";
+
+        function openMessage(index, event) {
+            const data = messages[index];
+            currentMessageText = data.text;
+
+            const titleEl = document.getElementById('modalTitle');
+            titleEl.textContent = data.title;
+            titleEl.style.color = data.color;
+            
+            document.getElementById('modalBody').textContent = data.text;
+            document.getElementById('copyBtn').innerHTML = "📋 نسخ الرسالة";
+
+            createFloatingHeart(event, data.emoji);
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMessage() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function closeOnOverlay(event) {
+            if (event.target.id === 'modalOverlay') {
+                closeMessage();
+            }
+        }
+
+        function copyMessage() {
+            navigator.clipboard.writeText(currentMessageText).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                copyBtn.innerHTML = "✅ تم النسخ!";
+                setTimeout(() => {
+                    copyBtn.innerHTML = "📋 نسخ الرسالة";
+                }, 2000);
+            });
+        }
+
+        function createFloatingHeart(event, emoji) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.textContent = emoji;
+
+            const x = event.clientX || window.innerWidth / 2;
+            const y = event.clientY || window.innerHeight / 2;
+
+            particle.style.left = `${x - 12}px`;
+            particle.style.top = `${y - 12}px`;
+
+            document.body.appendChild(particle);
+
+            setTimeout(() => {
+                particle.remove();
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
